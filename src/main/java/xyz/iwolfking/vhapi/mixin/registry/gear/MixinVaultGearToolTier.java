@@ -1,5 +1,8 @@
 package xyz.iwolfking.vhapi.mixin.registry.gear;
 
+import com.google.gson.JsonObject;
+import iskallia.vault.config.gear.GearCatalogueConfig;
+import iskallia.vault.config.gear.GearSlotTableConfig;
 import iskallia.vault.config.gear.VaultGearTierConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.IForgeRegistry;
@@ -20,13 +23,17 @@ import java.util.Optional;
 
 @Mixin(value = VaultGearTierConfig.class, remap = false)
 public abstract class MixinVaultGearToolTier {
-    @Shadow @Final public static ResourceLocation UNIQUE_ITEM;
+
+    @Shadow
+    private static VaultGearTierConfig fromCatalogue(ResourceLocation key, JsonObject modifierGroup) {
+        throw new UnsupportedOperationException("Implemented via mixin");
+    }
 
     @Inject(method = "getConfig(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true)
     private static void getCustomConfig(ResourceLocation key, CallbackInfoReturnable<Optional<VaultGearTierConfig>> cir) {
         CustomVaultGearLoader loader = Processors.VaultGearConfigProcessors.CUSTOM_VAULT_GEAR_LOADER;
             if(loader.CUSTOM_CONFIGS.containsKey(ResourceLocUtils.swapNamespace(key, "vhapi"))) {
-                VaultGearTierConfig tierConfig = (VaultGearTierConfig) loader.CUSTOM_CONFIGS.get(ResourceLocUtils.swapNamespace(key, "vhapi"));
+                VaultGearTierConfig tierConfig = loader.CUSTOM_CONFIGS.get(ResourceLocUtils.swapNamespace(key, "vhapi"));
                 cir.setReturnValue(Optional.ofNullable(tierConfig));
             }
 
@@ -34,12 +41,17 @@ public abstract class MixinVaultGearToolTier {
 
 
     @Inject(method = "registerConfigs", at = @At("TAIL"), cancellable = true)
-    private static void registerCustomGearConfigs(CallbackInfoReturnable<Map<ResourceLocation, VaultGearTierConfig>> cir) {
+    private static void registerCustomGearConfigs(GearCatalogueConfig catalogue, GearSlotTableConfig slotTable, CallbackInfoReturnable<Map<ResourceLocation, VaultGearTierConfig>> cir) {
         Map<ResourceLocation, VaultGearTierConfig> gearTierConfigMap = cir.getReturnValue();
-        IForgeRegistry<CustomVaultGearRegistryEntry> registry = VaultGearRegistry.customGearRegistry.get();
-        for (CustomVaultGearRegistryEntry value : registry.getValues()) {
-            gearTierConfigMap.put(value.getRegistryItem().getRegistryName(), (new VaultGearTierConfig(value.getRegistryItem().getRegistryName())).readConfig());
+
+        for (CustomVaultGearRegistryEntry value : VaultGearRegistry.customGearRegistry.get().getValues()) {
+            ResourceLocation id = value.getRegistryItem().getRegistryName();
+            VaultGearTierConfig config = slotTable.getSlot(id.getPath())
+                    .map(table -> fromCatalogue(id, catalogue.expandSlot(id.getPath(), table)))
+                    .orElseGet(() -> new VaultGearTierConfig(id).readConfig());
+            gearTierConfigMap.put(id, config);
         }
+
         cir.setReturnValue(gearTierConfigMap);
     }
 }
