@@ -10,6 +10,8 @@ import iskallia.vault.dynamodel.model.item.PlainItemModel;
 import iskallia.vault.dynamodel.model.item.shield.ShieldModel;
 import iskallia.vault.dynamodel.registry.DynamicModelRegistry;
 import iskallia.vault.init.ModConfigs;
+import xyz.iwolfking.vhapi.api.loaders.gear.catalogue.GearAffixLoader;
+import xyz.iwolfking.vhapi.api.loaders.gear.catalogue.GearSlotLoader;
 import iskallia.vault.init.ModDynamicModels;
 import iskallia.vault.item.MagnetItem;
 import iskallia.vault.item.gear.FocusItem;
@@ -146,6 +148,8 @@ public class Processors {
         public static final UniqueDiscoveryConfigLoader UNIQUE_DISCOVERY_CONFIG_LOADER = new UniqueDiscoveryConfigLoader();
         public static final GearRollTypeConfigLoader GEAR_ROLL_TYPE_CONFIG_LOADER = new GearRollTypeConfigLoader();
         public static final VaultGearTagLoader VAULT_GEAR_TAG_CONFIG_LOADER = new VaultGearTagLoader();
+        public static final GearAffixLoader GEAR_AFFIX_LOADER = new GearAffixLoader();
+        public static final GearSlotLoader GEAR_SLOT_LOADER = new GearSlotLoader();
     }
 
     public static class VaultModifierConfigProcessors {

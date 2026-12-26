@@ -93,6 +93,8 @@ public class LoaderRegistry {
         addConfigProcessor(Processors.BuiltInLootBoxConfigProcessors.MYSTERY_HOSTILE_EGG_CONFIG_LOADER);
         addConfigProcessor(Processors.BuiltInLootBoxConfigProcessors.UNIDENTIFIED_TREASURE_KEY_CONFIG_LOADER);
 
+        addConfigProcessor(Processors.VaultGearConfigProcessors.GEAR_AFFIX_LOADER);
+        addConfigProcessor(Processors.VaultGearConfigProcessors.GEAR_SLOT_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.CUSTOM_VAULT_GEAR_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.CUSTOM_VAULT_GEAR_WORKBENCH_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.GEAR_MODEL_ROLL_RARITIES_CONFIG_LOADER);
