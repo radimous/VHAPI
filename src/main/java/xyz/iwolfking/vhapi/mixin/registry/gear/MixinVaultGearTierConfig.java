@@ -38,7 +38,7 @@ public abstract class MixinVaultGearTierConfig {
     }
 
 
-    @Inject(method = "registerConfigs", at = @At("TAIL"), cancellable = true)
+    @Inject(method = "registerConfigs", at = @At("TAIL"))
     private static void registerCustomGearConfigs(GearCatalogueConfig catalogue, GearSlotTableConfig slotTable, CallbackInfoReturnable<Map<ResourceLocation, VaultGearTierConfig>> cir) {
         Map<ResourceLocation, VaultGearTierConfig> gearTierConfigMap = cir.getReturnValue();
 
@@ -49,8 +49,6 @@ public abstract class MixinVaultGearTierConfig {
                     .orElseGet(() -> new VaultGearTierConfig(id).readConfig());
             gearTierConfigMap.put(id, config);
         }
-
-        cir.setReturnValue(gearTierConfigMap);
     }
 }
 
