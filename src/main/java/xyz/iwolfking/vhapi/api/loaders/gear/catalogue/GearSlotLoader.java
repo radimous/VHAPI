@@ -50,11 +50,7 @@ public class GearSlotLoader extends VaultConfigProcessor<GearSlotTableConfig> {
     private static void mergeFile(ResourceLocation file, GearSlotTableConfig fragment,
                                   Map<String, JsonObject> affixes, Map<String, JsonObject> slots) {
         ((GearSlotTableConfigAccessor) fragment).getSlots().forEach((slot, sections) -> {
-            JsonObject table = slots.get(slot);
-            if (table == null) {
-                report(file, "slot '" + slot + "' is not in gear_slots");
-                return;
-            }
+            JsonObject table = slots.computeIfAbsent(slot, key -> new JsonObject());
 
             if (order(file) == 0) {
                 table = new JsonObject();

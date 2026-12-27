@@ -4,6 +4,7 @@ import xyz.iwolfking.vhapi.mixin.accessors.GearSlotTableConfigAccessor;
 import iskallia.vault.config.gear.GearSlotTableConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import iskallia.vault.config.gear.VaultGearTierConfig;
 import net.minecraft.data.DataGenerator;
 import xyz.iwolfking.vhapi.api.datagen.lib.VaultConfigBuilder;
@@ -15,7 +16,7 @@ import java.util.function.Consumer;
 /**
  * Lines for gear_slots. A line with an existing identifier replaces that line, others are added.
  * The file name changes this: "overwrite" replaces the slot, "replace" the section, "remove" removes the listed lines.
- * Only slots present in gear_slots can be changed.
+ * Slots missing from gear_slots are created.
  */
 public abstract class AbstractGearSlotProvider extends AbstractVaultConfigDataProvider<AbstractGearSlotProvider.Builder> {
 
@@ -91,6 +92,13 @@ public abstract class AbstractGearSlotProvider extends AbstractVaultConfigDataPr
             return this;
         }
 
+        /** A tier group written out in full, for what an affix cannot express. */
+        public SlotBuilder raw(String tierGroup) {
+            JsonObject line = new JsonObject();
+            line.add("raw", JsonParser.parseString(tierGroup));
+            return add(line);
+        }
+
         public SlotBuilder line(String affix, String group) {
             return line(affix, group, line -> {});
         }
@@ -100,13 +108,17 @@ public abstract class AbstractGearSlotProvider extends AbstractVaultConfigDataPr
         }
 
         public SlotBuilder line(String affix, String group, Consumer<LineBuilder> consumer) {
-            if (section == null) {
-                throw new IllegalStateException("No section picked for the lines of " + slot);
-            }
             JsonObject line = new JsonObject();
             line.addProperty("affix", affix);
             line.addProperty("group", group);
             consumer.accept(new LineBuilder(line));
+            return add(line);
+        }
+
+        private SlotBuilder add(JsonObject line) {
+            if (section == null) {
+                throw new IllegalStateException("No section picked for the lines of " + slot);
+            }
             Builder.section(slots, slot, section.name()).add(line);
             return this;
         }
