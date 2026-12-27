@@ -148,6 +148,7 @@
     "accessors.VaultEtchingConfigEntryAccessor",
     "accessors.VaultGearEnchantmentConfigAccessor",
     "accessors.GearCatalogueConfigAccessor",
+    "accessors.UniqueEffectsConfigAccessor",
     "accessors.GearSlotTableConfigAccessor",
     "accessors.VaultGearTagConfigAccessor",
     "accessors.VaultGearTierConfigAccessor",

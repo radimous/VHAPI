@@ -95,6 +95,7 @@ public class LoaderRegistry {
 
         addConfigProcessor(Processors.VaultGearConfigProcessors.GEAR_AFFIX_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.GEAR_SLOT_LOADER);
+        addConfigProcessor(Processors.VaultGearConfigProcessors.UNIQUE_EFFECTS_CONFIG_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.CUSTOM_VAULT_GEAR_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.CUSTOM_VAULT_GEAR_WORKBENCH_LOADER);
         addConfigProcessor(Processors.VaultGearConfigProcessors.GEAR_MODEL_ROLL_RARITIES_CONFIG_LOADER);

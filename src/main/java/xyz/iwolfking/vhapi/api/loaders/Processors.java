@@ -150,6 +150,7 @@ public class Processors {
         public static final VaultGearTagLoader VAULT_GEAR_TAG_CONFIG_LOADER = new VaultGearTagLoader();
         public static final GearAffixLoader GEAR_AFFIX_LOADER = new GearAffixLoader();
         public static final GearSlotLoader GEAR_SLOT_LOADER = new GearSlotLoader();
+        public static final UniqueEffectsConfigLoader UNIQUE_EFFECTS_CONFIG_LOADER = new UniqueEffectsConfigLoader();
     }
 
     public static class VaultModifierConfigProcessors {
