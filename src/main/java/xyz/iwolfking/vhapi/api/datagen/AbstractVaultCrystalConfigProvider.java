@@ -17,10 +17,7 @@ import xyz.iwolfking.vhapi.api.datagen.lib.WeightedLevelEntryListBuilder;
 import xyz.iwolfking.vhapi.api.datagen.lib.VaultConfigBuilder;
 import xyz.iwolfking.vhapi.mixin.accessors.VaultCrystalConfigAccessor;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Consumer;
 
 //TODO: Fix StackOverflow error
@@ -38,10 +35,10 @@ public abstract class AbstractVaultCrystalConfigProvider extends AbstractVaultCo
 
     public static class Builder extends VaultConfigBuilder<VaultCrystalConfig> {
 
-        Map<ResourceLocation, LevelEntryList<VaultCrystalConfig.ObjectiveEntry>> objectivesMap = new HashMap<>();
-        Map<ResourceLocation, LevelEntryList<VaultCrystalConfig.SealEntry>> sealsMap = new HashMap<>();
+        Map<ResourceLocation, LevelEntryList<VaultCrystalConfig.ObjectiveEntry>> objectivesMap = new LinkedHashMap<>();
+        Map<ResourceLocation, LevelEntryList<VaultCrystalConfig.SealEntry>> sealsMap = new LinkedHashMap<>();
         LevelEntryList<VaultCrystalConfig.LayoutEntry>  layoutMap = new LevelEntryList<>();
-        Map<ResourceLocation, LevelEntryList<VaultCrystalConfig.ThemeEntry>>  themesMap = new HashMap<>();
+        Map<ResourceLocation, LevelEntryList<VaultCrystalConfig.ThemeEntry>>  themesMap = new LinkedHashMap<>();
 
         public Builder() {
             super(VaultCrystalConfig::new);
