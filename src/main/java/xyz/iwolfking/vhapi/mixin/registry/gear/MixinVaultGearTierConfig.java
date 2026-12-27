@@ -5,8 +5,6 @@ import iskallia.vault.config.gear.GearCatalogueConfig;
 import iskallia.vault.config.gear.GearSlotTableConfig;
 import iskallia.vault.config.gear.VaultGearTierConfig;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.IForgeRegistry;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Mixin(value = VaultGearTierConfig.class, remap = false)
-public abstract class MixinVaultGearToolTier {
+public abstract class MixinVaultGearTierConfig {
 
     @Shadow
     private static VaultGearTierConfig fromCatalogue(ResourceLocation key, JsonObject modifierGroup) {

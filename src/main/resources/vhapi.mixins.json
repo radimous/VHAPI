@@ -197,7 +197,7 @@
     "registry.gear.MixinGearModelRollRaritiesConfig",
     "registry.gear.MixinMainModDynamicModels",
     "registry.gear.MixinModModels",
-    "registry.gear.MixinVaultGearToolTier",
+    "registry.gear.MixinVaultGearTierConfig",
     "registry.gear.MixinVaultGearWorkbenchConfig",
     "registry.modifiers.MixinVaultModifiersConfig",
     "registry.objective.MixinClassicListenersLogic",
