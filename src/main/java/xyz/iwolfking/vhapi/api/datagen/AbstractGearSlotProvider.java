@@ -5,12 +5,20 @@ import iskallia.vault.config.gear.GearSlotTableConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import iskallia.vault.gear.attribute.VaultGearAttribute;
+import iskallia.vault.gear.attribute.custom.effect.EffectCloudAttribute;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
+import xyz.iwolfking.vhapi.api.data.core.ConfigData;
 import iskallia.vault.config.gear.VaultGearTierConfig;
 import net.minecraft.data.DataGenerator;
 import xyz.iwolfking.vhapi.api.datagen.lib.VaultConfigBuilder;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -56,7 +64,7 @@ public abstract class AbstractGearSlotProvider extends AbstractVaultConfigDataPr
         @Override
         public void mergeInto(GearSlotTableConfig existing, GearSlotTableConfig added) {
             ((GearSlotTableConfigAccessor) added).getSlots().forEach((slot, table) -> table.entrySet().forEach(section ->
-                    section(((GearSlotTableConfigAccessor) existing).getSlots(), slot, section.getKey()).addAll(section.getValue().getAsJsonArray())));
+                section(((GearSlotTableConfigAccessor) existing).getSlots(), slot, section.getKey()).addAll(section.getValue().getAsJsonArray())));
         }
     }
 
@@ -96,6 +104,15 @@ public abstract class AbstractGearSlotProvider extends AbstractVaultConfigDataPr
         public SlotBuilder raw(String tierGroup) {
             JsonObject line = new JsonObject();
             line.add("raw", JsonParser.parseString(tierGroup));
+            return add(line);
+        }
+
+        /** An effect cloud, written out as a raw line. */
+        public SlotBuilder cloud(VaultGearAttribute<?> attribute, ResourceLocation identifier, String group, Consumer<CloudBuilder> consumer) {
+            CloudBuilder cloud = new CloudBuilder();
+            consumer.accept(cloud);
+            JsonObject line = new JsonObject();
+            line.add("raw", cloud.build(attribute, identifier, group));
             return add(line);
         }
 
@@ -172,6 +189,160 @@ public abstract class AbstractGearSlotProvider extends AbstractVaultConfigDataPr
             JsonObject value = new JsonObject();
             consumer.accept(value);
             json.add("value", value);
+            return this;
+        }
+    }
+
+    /** Values set on the cloud apply to all of its tiers, unless a tier sets its own. */
+    public abstract static class CloudSettings<T extends CloudSettings<T>> {
+        protected Integer weight;
+        protected Integer color;
+        protected Integer duration;
+        protected Float radius;
+        protected Float triggerChance;
+        protected Boolean affectsOwner;
+        protected ResourceLocation potion;
+        protected EffectCloudAttribute.CloudEffectConfig effect;
+
+        protected abstract T self();
+
+        /** Weight of the tier. */
+        public T weight(int weight) {
+            this.weight = weight;
+            return self();
+        }
+
+        public T color(int color) {
+            this.color = color;
+            return self();
+        }
+
+        public T duration(int duration) {
+            this.duration = duration;
+            return self();
+        }
+
+        public T radius(float radius) {
+            this.radius = radius;
+            return self();
+        }
+
+        public T triggerChance(float triggerChance) {
+            this.triggerChance = triggerChance;
+            return self();
+        }
+
+        /** False by default. */
+        public T affectsOwner(boolean affectsOwner) {
+            this.affectsOwner = affectsOwner;
+            return self();
+        }
+
+        /** Empty by default. */
+        public T potion(ResourceLocation potion) {
+            this.potion = potion;
+            return self();
+        }
+
+        /** The effect the cloud applies, with its duration and amplifier. */
+        public T effect(MobEffect effect, int duration, int amplifier) {
+            this.effect = new EffectCloudAttribute.CloudEffectConfig(effect.getRegistryName(), duration, amplifier);
+            return self();
+        }
+    }
+
+    public static class CloudBuilder extends CloudSettings<CloudBuilder> {
+        private static final int GREATER_LEVEL = 101;
+        private static final int LEGENDARY_LEVEL = 102;
+
+        private final List<Tier> tiers = new ArrayList<>();
+        private String[] tags = new String[0];
+
+        private record Tier(int minLevel, String name, Consumer<CloudTier> overrides) {}
+
+        @Override
+        protected CloudBuilder self() {
+            return this;
+        }
+
+        public CloudBuilder tags(String... tags) {
+            this.tags = tags;
+            return this;
+        }
+
+        public CloudBuilder tier(int minLevel, String name) {
+            return tier(minLevel, name, tier -> {});
+        }
+
+        public CloudBuilder tier(int minLevel, String name, Consumer<CloudTier> overrides) {
+            tiers.add(new Tier(minLevel, name, overrides));
+            return this;
+        }
+
+        public CloudBuilder greater(String name, Consumer<CloudTier> overrides) {
+            return tier(GREATER_LEVEL, name, overrides);
+        }
+
+        public CloudBuilder legendary(String name, Consumer<CloudTier> overrides) {
+            return tier(LEGENDARY_LEVEL, name, overrides);
+        }
+
+        private JsonObject build(VaultGearAttribute<?> attribute, ResourceLocation identifier, String group) {
+            JsonObject json = new JsonObject();
+            json.addProperty("attribute", attribute.getRegistryName().toString());
+            json.addProperty("group", group);
+            json.addProperty("identifier", identifier.toString());
+            JsonArray tagArray = new JsonArray();
+            for (String tag : tags) {
+                tagArray.add(tag);
+            }
+            json.add("tags", tagArray);
+
+            JsonArray tierArray = new JsonArray();
+            for (Tier tier : tiers) {
+                CloudTier overrides = new CloudTier();
+                tier.overrides().accept(overrides);
+                tierArray.add(buildTier(tier, overrides, identifier));
+            }
+            json.add("tiers", tierArray);
+            return json;
+        }
+
+        private JsonObject buildTier(Tier tier, CloudTier overrides, ResourceLocation identifier) {
+            String where = identifier + " " + tier.name();
+            EffectCloudAttribute.CloudConfig config = new EffectCloudAttribute.CloudConfig(
+                tier.name(),
+                Objects.requireNonNullElse(pick(overrides.potion, potion), ResourceLocation.withDefaultNamespace("empty")),
+                require(overrides.duration, duration, "duration", where),
+                require(overrides.radius, radius, "radius", where),
+                require(overrides.color, color, "color", where),
+                Objects.requireNonNullElse(pick(overrides.affectsOwner, affectsOwner), false),
+                require(overrides.triggerChance, triggerChance, "triggerChance", where));
+            EffectCloudAttribute.CloudEffectConfig applied = pick(overrides.effect, effect);
+            if (applied != null) {
+                config.setAdditionalEffect(applied);
+            }
+
+            JsonObject json = new JsonObject();
+            json.addProperty("minLevel", tier.minLevel());
+            json.addProperty("maxLevel", -1);
+            json.addProperty("weight", require(overrides.weight, weight, "weight", where));
+            json.add("value", ConfigData.CONFIG_LOADER_GSON.toJsonTree(config));
+            return json;
+        }
+
+        private static <V> V pick(V own, V shared) {
+            return own != null ? own : shared;
+        }
+
+        private static <V> V require(V own, V shared, String field, String where) {
+            return Objects.requireNonNull(pick(own, shared), () -> "No " + field + " for " + where);
+        }
+    }
+
+    public static class CloudTier extends CloudSettings<CloudTier> {
+        @Override
+        protected CloudTier self() {
             return this;
         }
     }
