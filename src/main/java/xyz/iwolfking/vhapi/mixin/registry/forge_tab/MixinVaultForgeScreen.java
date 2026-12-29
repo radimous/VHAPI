@@ -64,6 +64,7 @@ public abstract class MixinVaultForgeScreen extends CanvasContainerScreen<VaultF
     @Unique
     private final Map<VaultForgeContainer.Tab, VaultForgeRecipe> vhapi$hoveredRecipes = new HashMap<>();
 
+    @Unique
     private static final int CANCEL_TEXT_RGB = 16733525;
 
     @Unique

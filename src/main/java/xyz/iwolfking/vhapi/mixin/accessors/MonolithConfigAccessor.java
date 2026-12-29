@@ -48,12 +48,6 @@ public interface MonolithConfigAccessor {
     @Accessor("coldDrainSpeed")
     void setColdDrainSpeed(double coldDrainSpeed);
 
-    @Accessor("secondWaveAt")
-    double getSecondWaveAt();
-
-    @Accessor("secondWaveAt")
-    void setSecondWaveAt(double secondWaveAt);
-
     @Accessor("mobHealthPerHeat")
     double getMobHealthPerHeat();
 

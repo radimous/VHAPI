@@ -11,7 +11,7 @@ import xyz.iwolfking.vhapi.api.registry.objective.CustomObjectiveRegistryEntry;
 @Mixin(value = ClassicListenersLogic.class, remap = false)
 public class MixinClassicListenersLogic  {
 
-    @Inject(method = "getVaultObjective", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getVaultObjective(Ljava/lang/String;)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     private void addCustomObjectiveNames(String key, CallbackInfoReturnable<String> cir) {
         for(CustomObjectiveRegistryEntry entry : VaultObjectiveRegistry.customObjectiveRegistry.get().getValues()) {
             if(entry.getId().equals(key)) {

@@ -19,7 +19,7 @@ import java.util.Map;
 @Mixin(value = VaultGearWorkbenchConfig.class, remap = false)
 public class MixinVaultGearWorkbenchConfig {
     @Inject(method = "registerConfigs", at = @At("TAIL"), remap = false)
-    private static void extendRegisterConfigs(CallbackInfoReturnable<Map<Item, VaultGearWorkbenchConfig>> cir, @Local LocalRef<Map<Item, VaultGearWorkbenchConfig>> gearConfig) {
+    private static void extendRegisterConfigs(CallbackInfoReturnable<Map<Item, VaultGearWorkbenchConfig>> cir, @Local(name = "gearConfig") Map<Item, VaultGearWorkbenchConfig> gearConfig) {
         List<Item> newGearItems = new ArrayList<>();
         for(CustomVaultGearRegistryEntry entry : VaultGearRegistry.customGearRegistry.get().getValues()) {
             newGearItems.add(entry.getRegistryItem());
@@ -27,7 +27,7 @@ public class MixinVaultGearWorkbenchConfig {
 
 
         for (Item item : newGearItems) {
-            gearConfig.get().put(item, new VaultGearWorkbenchConfig(item).readConfig());
+            gearConfig.put(item, new VaultGearWorkbenchConfig(item).readConfig());
         }
     }
 }

@@ -4,6 +4,7 @@ import iskallia.vault.client.gui.screen.player.StatisticsElementContainerScreenD
 import iskallia.vault.client.gui.screen.player.stats.PlayerStatEntry;
 import iskallia.vault.core.vault.stat.StatTotals;
 import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,6 +18,7 @@ import java.util.List;
 @Mixin(value = StatisticsElementContainerScreenData.class, remap = false)
 public abstract class MixinStatisticsElementContainerScreenData {
 
+    @Final
     @Shadow
     protected Player player;
 

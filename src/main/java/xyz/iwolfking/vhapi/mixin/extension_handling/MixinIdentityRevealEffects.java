@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = IdentifyRevealEffects.class, remap = false)
 public class MixinIdentityRevealEffects {
-    @Inject(method = "soundFor", at = @At(value = "HEAD"), cancellable = true)
+    @Inject(method = "soundFor", at = @At(value = "HEAD"))
     private static void extendSoundFor(VaultGearRarity rarity, CallbackInfoReturnable<SoundEvent> cir) {
 
     }
